@@ -1,12 +1,6 @@
-# BOEF - hond.py - Op GitHub in repo Boef + op Pico
-# - Bluetooth voor computer (Chrome)
-# - HTTP voor Scriptable op telefoon (via hotspot als je weg bent)
-# - Thuis-Wi-Fi alleen voor updates (in main.py)
 import socket
 import time
-import random
 import bluetooth
-import struct
 from machine import Pin, PWM
 
 led_groen = Pin(0, Pin.OUT)
@@ -72,7 +66,6 @@ def lampjes(duizelig, honger, dorst, energie, slaapt):
     else:
         led_groen.value(1)
 
-# --- BOEF STAAT ---
 honger = 40
 dorst = 40
 energie = 90
@@ -160,7 +153,6 @@ def doe_actie(cmd):
         else:
             blij_geluid()
     elif cmd.startswith("wifi:"):
-        # Vanuit Chrome: WIFI:thuisnaam:wachtwoord
         try:
             delen = cmd.split(":")
             if len(delen) >= 3:
@@ -170,109 +162,165 @@ def doe_actie(cmd):
         except:
             pass
 
-def status_tekst():
-    return "blij:%d,honger:%d,dorst:%d,energie:%d,level:%d" % (blij, honger, dorst, energie, level)
+def status_json():
+    return '{"blij":%d,"honger":%d,"dorst":%d,"energie":%d,"level":%d,"slaapt":%s}' % (blij, honger, dorst, energie, level, "true" if slaapt else "false")
 
-# --- BLUETOOTH - VOOR COMPUTER (CHROME) ---
-# Nordic UART Service - zelfde als in index.html
-_UART_UUID = bluetooth.UUID("6E400001-B5A3-F393-E0A9-E50E24DCCA9E")
-_UART_TX = (bluetooth.UUID("6E400002-B5A3-F393-E0A9-E50E24DCCA9E"), bluetooth.FLAG_WRITE | bluetooth.FLAG_WRITE_NO_RESPONSE)
-_UART_RX = (bluetooth.UUID("6E400003-B5A3-F393-E0A9-E50E24DCCA9E"), bluetooth.FLAG_NOTIFY)
-_UART_SERVICE = (_UART_UUID, (_UART_TX, _UART_RX))
-
-ble = bluetooth.BLE()
-ble.active(True)
-ble_conn = [None]
-ble_rx_handle = [None]
-
-def ble_irq(event, data):
-    if event == 1:  # Verbonden
-        _, _, _, addr = data
-        ble_conn[0] = addr
-    elif event == 2:  # Verbroken
-        ble_conn[0] = None
-        ble.gap_advertise(100, b'\x02\x01\x06\x04\x09Boef')
-    elif event == 3:  # Data ontvangen van computer
-        conn_handle, attr_handle, value = data
-        try:
-            cmd = value.decode().strip()
-            doe_actie(cmd)
-            # Stuur status terug naar computer
-            if ble_conn[0] is not None:
-                try:
-                    ble.gatts_notify(conn_handle, ble_rx_handle[0], status_tekst().encode())
-                except:
-                    pass
-        except:
-            pass
-
-ble.irq(ble_irq)
-((tx_handle, rx_handle),) = ble.gatts_register_services((_UART_SERVICE,))
-ble_rx_handle[0] = rx_handle
-ble.gap_advertise(100, b'\x02\x01\x06\x04\x09Boef')
-
-# --- HTTP - VOOR SCRIPTABLE OP TELEFOON ---
-# Werkt als Boef op Wi-Fi zit (thuis, of via iPhone hotspot als je weg bent)
-# Scriptable haalt op: http://boef.local/status  of  http://<ip>/status
-# Scriptable stuurt: /aai, /eten, /drinken, /uitlaten, /blaf, /schud, /slaap
-def maak_scriptable_pagina():
+def maak_safari_pagina():
     update()
     duizelig = time.time() < duizelig_tot
     lampjes(duizelig, honger, dorst, energie, slaapt)
-    return '{"blij":%d,"honger":%d,"dorst":%d,"energie":%d,"level":%d,"slaapt":%s}' % (blij, honger, dorst, energie, level, "true" if slaapt else "false")
+    if slaapt:
+        ogen = "z &nbsp; Z"
+        mond = "🥱"
+        extra = "💤 Boef slaapt..."
+        anim = "slaperig"
+    elif duizelig:
+        ogen = "X &nbsp; X"
+        mond = "~"
+        extra = "😵 Whoaa... duizelig!"
+        anim = "duizelig"
+    elif honger > 80 or dorst > 80:
+        ogen = "⊙ &nbsp; ⊙"
+        mond = "O"
+        extra = "Ik heb honger!"
+        anim = "honger"
+    elif energie < 30:
+        ogen = "- &nbsp; -"
+        mond = "-"
+        extra = "Ik ben moe..."
+        anim = "slaperig"
+    elif actie == "spring":
+        ogen = "◕ &nbsp; ◕"
+        mond = "‿"
+        extra = "❤️ Jippie!"
+        anim = "spring"
+    elif actie == "loop":
+        ogen = "◕ &nbsp; ◕"
+        mond = "‿"
+        extra = "Wandelen!"
+        anim = "loop"
+    elif actie == "eet":
+        ogen = "^ &nbsp; ^"
+        mond = "O"
+        extra = "😋 Nom nom nom..."
+        anim = "eet"
+    else:
+        ogen = "◕ &nbsp; ◕"
+        mond = "‿"
+        extra = "Ik ben blij!"
+        anim = "idle"
+    brokjes = max(10, 100 - honger)
+    water = max(10, 100 - dorst)
+    html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'>"
+    html += "<style>body{background:#add8ff;font-family:sans-serif;text-align:center;margin:0;padding:10px;}"
+    html += ".kop{width:300px;background:white;border-radius:50%;padding:30px 10px;margin:10px auto;border:4px solid #333;}"
+    html += ".ogen{font-size:70px;font-weight:bold;}"
+    html += ".knop{display:inline-block;width:70px;height:70px;font-size:36px;background:white;border:3px solid #333;border-radius:20px;line-height:70px;margin:5px;text-decoration:none;}"
+    html += ".balk{position:fixed;bottom:0;left:0;right:0;background:white;border-top:3px solid #333;padding:10px;}"
+    html += "</style></head><body>"
+    html += "<h2>🐶 Boef - Level " + str(level) + "</h2>"
+    html += "<div class='kop'><div class='ogen'>" + ogen + "</div><div style='font-size:50px;'>" + mond + "</div><p>" + extra + "</p></div>"
+    html += "<p>⭐ Blij: " + str(blij) + " | 🦴 Honger: " + str(honger) + " | 💧 Dorst: " + str(dorst) + "</p>"
+    html += "<p>🦴 Bakje: " + str(brokjes) + "% vol | 💧 Water: " + str(water) + "% vol</p>"
+    html += "<div class='balk'>"
+    html += "<a class='knop' href='/eten'>🦴</a>"
+    html += "<a class='knop' href='/drinken'>💧</a>"
+    html += "<a class='knop' href='/uitlaten'>🦮</a>"
+    html += "<a class='knop' href='/aai'>❤️</a>"
+    html += "<a class='knop' href='/blaf'>🔊</a>"
+    html += "<a class='knop' href='/schud'>💫</a>"
+    html += "<a class='knop' href='/slaap'>😴</a>"
+    html += "</div>"
+    html += "<p style='font-size:12px;margin-top:100px;'>Tip: Tik op Delen > Zet op beginscherm, dan lijkt het net een app!</p>"
+    html += "</body></html>"
+    return html
 
-# Probeer HTTP server te starten als Wi-Fi aan is (thuis of hotspot)
-http_socket = None
+# --- BLUETOOTH VOOR COMPUTER (CHROME) ---
 try:
-    import network
-    wlan = network.WLAN(network.STA_IF)
-    if wlan.isconnected():
-        http_socket = socket.socket()
-        http_socket.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        http_socket.bind(('0.0.0.0', 80))
-        http_socket.listen(1)
-        http_socket.settimeout(0.1)
+    _UART_UUID = bluetooth.UUID("6E400001-B5A3-F393-E0A9-E50E24DCCA9E")
+    _UART_TX = (bluetooth.UUID("6E400002-B5A3-F393-E0A9-E50E24DCCA9E"), bluetooth.FLAG_WRITE | bluetooth.FLAG_WRITE_NO_RESPONSE)
+    _UART_RX = (bluetooth.UUID("6E400003-B5A3-F393-E0A9-E50E24DCCA9E"), bluetooth.FLAG_NOTIFY)
+    _UART_SERVICE = (_UART_UUID, (_UART_TX, _UART_RX))
+    ble = bluetooth.BLE()
+    ble.active(True)
+    ble_conn = [None]
+    ble_rx = [None]
+    def ble_irq(event, data):
+        if event == 1:
+            ble_conn[0] = data[2]
+        elif event == 2:
+            ble_conn[0] = None
+            try:
+                ble.gap_advertise(100, b'\x02\x01\x06\x04\x09Boef')
+            except:
+                pass
+        elif event == 3:
+            try:
+                cmd = data[2].decode().strip()
+                doe_actie(cmd)
+                if ble_conn[0] is not None:
+                    try:
+                        ble.gatts_notify(ble_conn[0], ble_rx[0], ("blij:%d,honger:%d,dorst:%d,energie:%d,level:%d" % (blij, honger, dorst, energie, level)).encode())
+                    except:
+                        pass
+            except:
+                pass
+    ble.irq(ble_irq)
+    ((tx_h, rx_h),) = ble.gatts_register_services((_UART_SERVICE,))
+    ble_rx[0] = rx_h
+    ble.gap_advertise(100, b'\x02\x01\x06\x04\x09Boef')
 except:
-    http_socket = None
+    pass
 
-# Hoofd-lus
+# --- HTTP VOOR TELEFOON (SAFARI + OPDRACHTEN) ---
+s = socket.socket()
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+try:
+    s.bind(('0.0.0.0', 80))
+    s.listen(1)
+    s.settimeout(0.5)
+except:
+    pass
+
 while True:
     update()
     duizelig = time.time() < duizelig_tot
     lampjes(duizelig, honger, dorst, energie, slaapt)
-    # HTTP voor Scriptable, als Wi-Fi aan is
-    if http_socket:
+    try:
+        conn, _ = s.accept()
+        conn.settimeout(2)
+        vraag = conn.recv(2048).decode()
+        if "/status" in vraag:
+            conn.send(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + status_json()).encode())
+        elif "/eten" in vraag:
+            doe_actie("eten")
+            conn.send(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n" + maak_safari_pagina()).encode())
+        elif "/drinken" in vraag:
+            doe_actie("drinken")
+            conn.send(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n" + maak_safari_pagina()).encode())
+        elif "/uitlaten" in vraag:
+            doe_actie("uitlaten")
+            conn.send(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n" + maak_safari_pagina()).encode())
+        elif "/aai" in vraag:
+            doe_actie("aai")
+            conn.send(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n" + maak_safari_pagina()).encode())
+        elif "/blaf" in vraag:
+            doe_actie("blaf")
+            conn.send(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n" + maak_safari_pagina()).encode())
+        elif "/schud" in vraag:
+            doe_actie("schud")
+            conn.send(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n" + maak_safari_pagina()).encode())
+        elif "/slaap" in vraag:
+            doe_actie("slaap")
+            conn.send(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n" + maak_safari_pagina()).encode())
+        else:
+            conn.send(("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nConnection: close\r\n\r\n" + maak_safari_pagina()).encode())
+        conn.close()
+    except OSError:
+        pass
+    except:
         try:
-            conn, _ = http_socket.accept()
-            conn.settimeout(1)
-            vraag = conn.recv(1024).decode()
-            if "/status" in vraag:
-                antwoord = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + maak_scriptable_pagina()
-                conn.send(antwoord.encode())
-            elif "/eten" in vraag:
-                doe_actie("eten")
-                conn.send(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + maak_scriptable_pagina()).encode())
-            elif "/drinken" in vraag:
-                doe_actie("drinken")
-                conn.send(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + maak_scriptable_pagina()).encode())
-            elif "/uitlaten" in vraag:
-                doe_actie("uitlaten")
-                conn.send(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + maak_scriptable_pagina()).encode())
-            elif "/aai" in vraag:
-                doe_actie("aai")
-                conn.send(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + maak_scriptable_pagina()).encode())
-            elif "/blaf" in vraag:
-                doe_actie("blaf")
-                conn.send(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + maak_scriptable_pagina()).encode())
-            elif "/schud" in vraag:
-                doe_actie("schud")
-                conn.send(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + maak_scriptable_pagina()).encode())
-            elif "/slaap" in vraag:
-                doe_actie("slaap")
-                conn.send(("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n" + maak_scriptable_pagina()).encode())
             conn.close()
-        except OSError:
-            pass
         except:
             pass
-    time.sleep(0.1)
+    time.sleep(0.05)
