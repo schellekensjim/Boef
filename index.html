@@ -3,32 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boef - Jouw Pocket Hondje</title>
+<title>Boef</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <style>
 body{margin:0;background:#add8ff;font-family:sans-serif;text-align:center}
-.kop{width:320px;background:white;border-radius:50%;padding:30px 10px;margin:15px auto;border:4px solid #333}
-.ogen{font-size:70px;font-weight:bold}
-.knop{width:68px;height:68px;font-size:36px;background:white;border:3px solid #333;border-radius:20px;cursor:pointer;margin:5px}
+.kop{width:340px;background:white;border-radius:30px;padding:15px;margin:15px auto;border:4px solid #333}
+.knop{width:68px;height:68px;font-size:34px;background:white;border:3px solid #333;border-radius:20px;cursor:pointer;margin:4px}
 .knop:disabled{opacity:.4}
 .balk{position:fixed;bottom:0;left:0;right:0;background:white;border-top:3px solid #333;padding:12px}
 input{width:85%;padding:12px;font-size:16px;border-radius:12px;border:2px solid #333;margin:6px}
 </style>
 </head>
 <body>
-<h2>Boef - Jouw Pocket Hondje</h2>
+<h2>Boef - Computer (Chrome + Bluetooth)</h2>
 <p id="status">Niet verbonden - klik op Verbind</p>
 <div class="kop">
-<div class="ogen" id="ogen">◕ &nbsp; ◕</div>
-<div style="font-size:50px" id="mond">‿</div>
+<div id="hond" style="font-size:60px">🐶</div>
 <p id="tekst">Hallo! Ik ben Boef!</p>
+<p id="info">Level 1 - XP 0/100<br>Blij: 85 | Honger: 40 | Dorst: 40<br>🦴 Bakje: 100% | 💧 Water: 100%</p>
 </div>
-<p id="info">Blij: 85 | Honger: 40 | Dorst: 40</p>
 <div class="balk">
-<button class="knop" style="width:auto;padding:0 18px;font-size:18px;background:#4dabf7;color:white" onclick="verbind()">Verbind</button>
+<button class="knop" style="width:auto;padding:0 18px;font-size:18px;background:#4dabf7;color:white" onclick="verbind()">🔵 Verbind met Boef</button><br>
 <button class="knop" onclick="stuur('eten')" disabled>🦴</button>
 <button class="knop" onclick="stuur('drinken')" disabled>💧</button>
+<button class="knop" onclick="stuur('bijvullen')" disabled>🥣</button>
 <button class="knop" onclick="stuur('uitlaten')" disabled>🦮</button>
 <button class="knop" onclick="stuur('aai')" disabled>❤️</button>
 <button class="knop" onclick="stuur('blaf')" disabled>🔊</button>
@@ -36,11 +35,11 @@ input{width:85%;padding:12px;font-size:16px;border-radius:12px;border:2px solid 
 <button class="knop" onclick="stuur('slaap')" disabled>😴</button>
 </div>
 <div style="background:white;max-width:420px;margin:15px auto;border:3px solid #333;border-radius:20px;padding:15px">
-<b>Thuis-Wi-Fi instellen voor updates:</b><br>
+<b>1x Thuis-Wi-Fi instellen (daarna nooit meer):</b><br>
 <input id="wifiNaam" placeholder="Naam thuis-Wi-Fi">
 <input id="wifiWw" placeholder="Wachtwoord Wi-Fi" type="password"><br>
 <button class="knop" style="width:90%;font-size:18px" onclick="stuurWifi()">Stuur Wi-Fi naar Boef</button>
-<p style="font-size:12px">Boef gebruikt Wi-Fi alleen voor updates. Daarna gaat Wi-Fi weer uit.</p>
+<p style="font-size:12px">Daarna werkt Safari via IP + Chrome via Bluetooth allebei tegelijk.<br>Boef gebruikt Wi-Fi alleen voor updates + Safari. Bluetooth blijft altijd aan.</p>
 </div>
 <script>
 let characteristic;
@@ -49,8 +48,10 @@ const TX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
 const RX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 async function verbind(){
   try{
-    document.getElementById('status').textContent='Zoeken naar Boef...';
+    if(!navigator.bluetooth){document.getElementById('status').textContent='Deze browser kan geen Bluetooth. Gebruik Chrome op computer, en ga naar https://schellekensjim.github.io/Boef/';return;}
+    document.getElementById('status').textContent='Zoeken naar Boef... Zorg dat Boef aan staat en dichtbij is!';
     let device=await navigator.bluetooth.requestDevice({filters:[{name:'Boef'}],optionalServices:[SERVICE]});
+    document.getElementById('status').textContent='Bezig met verbinden met '+device.name+'...';
     let server=await device.gatt.connect();
     let service=await server.getPrimaryService(SERVICE);
     characteristic=await service.getCharacteristic(TX);
@@ -58,28 +59,35 @@ async function verbind(){
     await rx.startNotifications();
     rx.addEventListener('characteristicvaluechanged',(e)=>{
       let txt=new TextDecoder().decode(e.target.value);
-      document.getElementById('info').textContent=txt;
-      if(txt.includes('honger:8')||txt.includes('honger:9')){document.getElementById('tekst').textContent='Ik heb honger!';}
+      // txt is: blij:..,honger:..,dorst:..,energie:..,level:..,xp:..,bakje_eten:..,bakje_water:..,resultaat:..
+      document.getElementById('info').textContent=txt.replaceAll(',', ' | ');
+      if(txt.includes('resultaat:LEEG')){document.getElementById('tekst').textContent='Mijn bakje is leeg! Tik op 🥣 om bij te vullen!';}
+      else if(txt.includes('honger:8')||txt.includes('honger:9')){document.getElementById('tekst').textContent='Ik heb honger!';}
       else{document.getElementById('tekst').textContent='Ik ben blij!';}
     });
-    document.getElementById('status').textContent='Verbonden met Boef!';
+    device.addEventListener('gattserverdisconnected',()=>{document.getElementById('status').textContent='Verbinding weg - klik opnieuw op Verbind, Boef adverteert weer!';document.querySelectorAll('.knop').forEach(b=>{if(b.textContent!=='🔵 Verbind met Boef') b.disabled=true;});});
+    document.getElementById('status').textContent='Verbonden met 【entity-Boef¦canonical_name=Boef】! Nu werken alle knopjes via Bluetooth!';
     document.querySelectorAll('.knop').forEach(b=>b.disabled=false);
-  }catch(err){document.getElementById('status').textContent='Niet gelukt: '+err;}
+  }catch(err){document.getElementById('status').textContent='Niet gelukt: '+err+' - Tip: gebruik https, Chrome op computer, en zorg dat Boef aan staat.';}
 }
 async function stuur(cmd){
-  if(!characteristic) return;
+  if(!characteristic){alert('Klik eerst op Verbind!');return;}
   await characteristic.writeValue(new TextEncoder().encode(cmd));
-  if(cmd==='aai'){document.getElementById('tekst').textContent='Jippie!';}
-  if(cmd==='eten'){document.getElementById('tekst').textContent='Nom nom nom';}
-  if(cmd==='schud'){document.getElementById('ogen').textContent='X  X';document.getElementById('tekst').textContent='Whoaa... duizelig!';setTimeout(()=>{document.getElementById('ogen').textContent='◕  ◕';},2000);}
-  if(cmd==='blaf'){document.getElementById('tekst').textContent='WOEF!';}
+  if(cmd==='aai'){document.getElementById('tekst').textContent='Jippie! ❤️';document.getElementById('hond').textContent='🐶❤️';}
+  if(cmd==='eten'){document.getElementById('tekst').textContent='Nom nom nom 😋';document.getElementById('hond').textContent='🐶🦴';}
+  if(cmd==='uitlaten'){document.getElementById('tekst').textContent='Wandelen! 🦮💨';document.getElementById('hond').textContent='🐕💨';}
+  if(cmd==='schud'){document.getElementById('tekst').textContent='Whoaa... duizelig!';document.getElementById('hond').textContent='😵';setTimeout(()=>{document.getElementById('hond').textContent='🐶';},2500);}
+  if(cmd==='blaf'){document.getElementById('tekst').textContent='WOEF! WOEF!';}
+  if(cmd==='bijvullen'){document.getElementById('tekst').textContent='Dankjewel! Bakjes weer vol! 🥣';}
+  if(cmd==='slaap'){document.getElementById('tekst').textContent='Slaapmodus omgezet... 💤';}
 }
 async function stuurWifi(){
   let n=document.getElementById('wifiNaam').value;
   let w=document.getElementById('wifiWw').value;
   if(!n||!w){alert('Vul eerst Wi-Fi naam en wachtwoord in!');return;}
+  if(!characteristic){alert('Klik eerst op Verbind met Boef!');return;}
   await stuur('WIFI:'+n+':'+w);
-  alert('Wi-Fi naar Boef gestuurd! Start Boef opnieuw op om updates te downloaden.');
+  alert('Wi-Fi naar Boef gestuurd! Haal Boef 1x van de stroom, zet hem weer aan, en nu werken Safari via IP + Chrome via Bluetooth allebei tegelijk!');
 }
 </script>
 </body>
