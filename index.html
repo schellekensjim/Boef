@@ -1,0 +1,15 @@
+<button onclick="verbind()">Verbind met Boef via Bluetooth</button>
+<button onclick="stuur('eten')">🦴 Eten</button>
+<button onclick="stuur('aai')">❤️ Aaien</button>
+<button onclick="stuur('uitlaten')">🦮 Uitlaten</button>
+
+<script>
+async function verbind() {
+  // Chrome vraagt: welke Bluetooth wil je?
+  let device = await navigator.bluetooth.requestDevice({
+    filters: [{ name: 'Boef' }],
+    optionalServices: ['1234']
+  });
+  // Nu ben je verbonden met Boef, ook zonder Wi-Fi!
+}
+</script>
