@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>【entity-Boef¦canonical_name=Boef】 - Computer</title>
+<title>Boef - Jouw Pocket Hondje</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
 <style>
 body{margin:0;background:#add8ff;font-family:sans-serif;text-align:center}
 .kop{width:320px;background:white;border-radius:50%;padding:30px 10px;margin:15px auto;border:4px solid #333}
@@ -15,7 +17,7 @@ input{width:85%;padding:12px;font-size:16px;border-radius:12px;border:2px solid 
 </style>
 </head>
 <body>
-<h2>🐶 Boef - Computer (Chrome + Bluetooth)</h2>
+<h2>Boef - Jouw Pocket Hondje</h2>
 <p id="status">Niet verbonden - klik op Verbind</p>
 <div class="kop">
 <div class="ogen" id="ogen">◕ &nbsp; ◕</div>
@@ -24,7 +26,7 @@ input{width:85%;padding:12px;font-size:16px;border-radius:12px;border:2px solid 
 </div>
 <p id="info">Blij: 85 | Honger: 40 | Dorst: 40</p>
 <div class="balk">
-<button class="knop" style="width:auto;padding:0 18px;font-size:18px;background:#4dabf7;color:white" onclick="verbind()">🔵 Verbind</button>
+<button class="knop" style="width:auto;padding:0 18px;font-size:18px;background:#4dabf7;color:white" onclick="verbind()">Verbind</button>
 <button class="knop" onclick="stuur('eten')" disabled>🦴</button>
 <button class="knop" onclick="stuur('drinken')" disabled>💧</button>
 <button class="knop" onclick="stuur('uitlaten')" disabled>🦮</button>
@@ -60,17 +62,17 @@ async function verbind(){
       if(txt.includes('honger:8')||txt.includes('honger:9')){document.getElementById('tekst').textContent='Ik heb honger!';}
       else{document.getElementById('tekst').textContent='Ik ben blij!';}
     });
-    document.getElementById('status').textContent='Verbonden met Boef! 🐶';
+    document.getElementById('status').textContent='Verbonden met Boef!';
     document.querySelectorAll('.knop').forEach(b=>b.disabled=false);
   }catch(err){document.getElementById('status').textContent='Niet gelukt: '+err;}
 }
 async function stuur(cmd){
   if(!characteristic) return;
   await characteristic.writeValue(new TextEncoder().encode(cmd));
-  if(cmd==='aai'){document.getElementById('tekst').textContent='Jippie! ❤️';}
-  if(cmd==='eten'){document.getElementById('tekst').textContent='Nom nom nom 😋';}
+  if(cmd==='aai'){document.getElementById('tekst').textContent='Jippie!';}
+  if(cmd==='eten'){document.getElementById('tekst').textContent='Nom nom nom';}
   if(cmd==='schud'){document.getElementById('ogen').textContent='X  X';document.getElementById('tekst').textContent='Whoaa... duizelig!';setTimeout(()=>{document.getElementById('ogen').textContent='◕  ◕';},2000);}
-  if(cmd==='blaf'){document.getElementById('tekst').textContent='WOEF! 🐶';}
+  if(cmd==='blaf'){document.getElementById('tekst').textContent='WOEF!';}
 }
 async function stuurWifi(){
   let n=document.getElementById('wifiNaam').value;
@@ -79,9 +81,6 @@ async function stuurWifi(){
   await stuur('WIFI:'+n+':'+w);
   alert('Wi-Fi naar Boef gestuurd! Start Boef opnieuw op om updates te downloaden.');
 }
-document.addEventListener('mousemove',(e)=>{
-  // Muis volgen - heel simpel, alleen voor de lol
-});
 </script>
 </body>
 </html>
