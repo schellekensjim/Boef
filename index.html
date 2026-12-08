@@ -3,182 +3,85 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Boef</title>
+<title>【entity-Boef¦canonical_name=Boef】 - Computer</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;background:#add8ff;font-family:sans-serif;text-align:center;overflow:hidden}
-  .top{padding:10px}
-  .level{display:inline-block;background:white;border:3px solid #333;border-radius:20px;padding:6px 14px;font-weight:bold}
-  .status{display:inline-block;background:white;border:3px solid #333;border-radius:20px;padding:6px 14px;margin-left:8px}
-  .scene{height:calc(100vh - 190px);display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .hond{transition:transform .3s}
-  .oren{display:flex;justify-content:space-between;width:330px}
-  .oor{width:95px;height:145px;background:linear-gradient(#8B5A2B,#5C3A1A);border-radius:50%;position:relative}
-  .oor-binnen{position:absolute;left:25px;top:30px;width:40px;height:70px;background:#ffb6c1;border-radius:50%;opacity:.7}
-  .kop{width:345px;background:linear-gradient(#FFF8E7,#FFF0D0);border-radius:50%;padding:35px 15px 20px;border:4px solid #333;position:relative;box-shadow:0 12px 30px rgba(0,0,0,.2)}
-  .staart{position:absolute;right:-30px;top:110px;width:60px;height:22px;background:#8B5A2B;border-radius:20px;transform-origin:left center}
-  .kwispel{animation:kwispel .35s infinite}
-  @keyframes kwispel{0%,100%{transform:rotate(-25deg)}50%{transform:rotate(35deg)}}
-  .ogen-rij{display:flex;gap:60px;justify-content:center;animation:knipper 4s infinite}
-  @keyframes knipper{0%,92%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}96%{transform:scaleY(1)}}
-  .oog{width:75px;height:75px;background:black;border-radius:50%;display:flex;align-items:center;justify-content:center;overflow:hidden}
-  .pupil{width:22px;height:22px;background:white;border-radius:50%;transition:transform .1s}
-  .wenkbrauw{width:45px;height:10px;background:#8B5A2B;border-radius:10px;margin:0 auto 5px}
-  .neus{width:32px;height:24px;background:#222;border-radius:50%;margin:10px auto;position:relative}
-  .neus-glans{position:absolute;left:6px;top:4px;width:8px;height:8px;background:white;border-radius:50%;opacity:.8}
-  .mond{width:90px;height:45px;border:6px solid black;border-top:none;border-radius:0 0 90px 90px;margin:12px auto}
-  .wang{width:42px;height:28px;background:#ffb6c1;border-radius:50%;display:inline-block;margin:0 28px}
-  .balk{position:fixed;bottom:0;left:0;right:0;background:white;border-top:3px solid #333;padding:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  .knop{width:68px;height:68px;font-size:36px;background:#f1f1f1;border:3px solid #333;border-radius:20px;cursor:pointer}
-  .knop:disabled{opacity:.4}
-  .knop-groot{width:auto;padding:0 20px;font-size:18px;font-weight:bold;background:#4dabf7;color:white}
-  .instel{background:white;max-width:420px;margin:10px auto;border:3px solid #333;border-radius:20px;padding:15px}
-  .instel input{width:90%;padding:12px;font-size:16px;border-radius:12px;border:2px solid #333;margin:6px}
-  .idle{animation:idle 2s infinite}
-  @keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-  .spring{animation:spring .6s}
-  @keyframes spring{0%,100%{transform:translateY(0)}30%{transform:translateY(-60px)}}
-  .loop{animation:loop 1.5s}
-  @keyframes loop{0%{transform:translateX(-100px)}50%{transform:translateX(100px)}100%{transform:translateX(-100px)}}
-  .duizelig{animation:duizelig 1s}
-  @keyframes duizelig{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+body{margin:0;background:#add8ff;font-family:sans-serif;text-align:center}
+.kop{width:320px;background:white;border-radius:50%;padding:30px 10px;margin:15px auto;border:4px solid #333}
+.ogen{font-size:70px;font-weight:bold}
+.knop{width:68px;height:68px;font-size:36px;background:white;border:3px solid #333;border-radius:20px;cursor:pointer;margin:5px}
+.knop:disabled{opacity:.4}
+.balk{position:fixed;bottom:0;left:0;right:0;background:white;border-top:3px solid #333;padding:12px}
+input{width:85%;padding:12px;font-size:16px;border-radius:12px;border:2px solid #333;margin:6px}
 </style>
 </head>
 <body>
-<div class="top">
-  <span class="level" id="level">⭐ Level 1 - 【entity-Boef¦canonical_name=Boef】</span>
-  <span class="status" id="status">Niet verbonden - klik op Verbind</span>
+<h2>🐶 Boef - Computer (Chrome + Bluetooth)</h2>
+<p id="status">Niet verbonden - klik op Verbind</p>
+<div class="kop">
+<div class="ogen" id="ogen">◕ &nbsp; ◕</div>
+<div style="font-size:50px" id="mond">‿</div>
+<p id="tekst">Hallo! Ik ben Boef!</p>
 </div>
-
-<div class="scene" id="scene">
-  <div class="hond idle" id="hond">
-    <div class="oren"><div class="oor"><div class="oor-binnen"></div></div><div class="oor"><div class="oor-binnen"></div></div></div>
-    <div class="kop">
-      <div class="staart kwispel" id="staart"></div>
-      <div style="display:flex;justify-content:center;gap:70px"><div class="wenkbrauw"></div><div class="wenkbrauw"></div></div>
-      <div class="ogen-rij" id="ogen">
-        <div class="oog"><div class="pupil" id="pupilL"></div></div>
-        <div class="oog"><div class="pupil" id="pupilR"></div></div>
-      </div>
-      <div class="neus"><div class="neus-glans"></div></div>
-      <div class="mond" id="mond"></div>
-      <div><span class="wang"></span><span class="wang"></span></div>
-      <div id="extra" style="font-size:32px"></div>
-    </div>
-  </div>
-  <p id="tekst">Hallo! Ik ben 【entity-Boef¦canonical_name=Boef】! Verbind me via Bluetooth.</p>
-</div>
-
+<p id="info">Blij: 85 | Honger: 40 | Dorst: 40</p>
 <div class="balk">
-  <button class="knop knop-groot" id="verbindBtn" onclick="verbind()">🔵 Verbind met 【entity-Boef¦canonical_name=Boef】</button>
-  <button class="knop" onclick="stuur('eten')" disabled>🦴</button>
-  <button class="knop" onclick="stuur('drinken')" disabled>💧</button>
-  <button class="knop" onclick="stuur('uitlaten')" disabled>🦮</button>
-  <button class="knop" onclick="stuur('aai')" disabled>❤️</button>
-  <button class="knop" onclick="stuur('blaf')" disabled>🔊</button>
-  <button class="knop" onclick="stuur('schud')" disabled>💫</button>
-  <button class="knop" onclick="stuur('slaap')" disabled>😴</button>
+<button class="knop" style="width:auto;padding:0 18px;font-size:18px;background:#4dabf7;color:white" onclick="verbind()">🔵 Verbind</button>
+<button class="knop" onclick="stuur('eten')" disabled>🦴</button>
+<button class="knop" onclick="stuur('drinken')" disabled>💧</button>
+<button class="knop" onclick="stuur('uitlaten')" disabled>🦮</button>
+<button class="knop" onclick="stuur('aai')" disabled>❤️</button>
+<button class="knop" onclick="stuur('blaf')" disabled>🔊</button>
+<button class="knop" onclick="stuur('schud')" disabled>💫</button>
+<button class="knop" onclick="stuur('slaap')" disabled>😴</button>
 </div>
-
-<div class="instel">
-  <b>Thuis-Wi-Fi instellen voor updates:</b><br>
-  <input id="wifiNaam" placeholder="Naam van je thuis-Wi-Fi">
-  <input id="wifiWw" placeholder="Wachtwoord van je Wi-Fi" type="password">
-  <button class="knop knop-groot" style="width:90%" onclick="stuurWifi()">Stuur Wi-Fi naar Boef</button>
-  <p style="font-size:13px;color:#666">Boef gebruikt Wi-Fi alleen om updates te downloaden. Daarna gaat Wi-Fi weer uit.</p>
+<div style="background:white;max-width:420px;margin:15px auto;border:3px solid #333;border-radius:20px;padding:15px">
+<b>Thuis-Wi-Fi instellen voor updates:</b><br>
+<input id="wifiNaam" placeholder="Naam thuis-Wi-Fi">
+<input id="wifiWw" placeholder="Wachtwoord Wi-Fi" type="password"><br>
+<button class="knop" style="width:90%;font-size:18px" onclick="stuurWifi()">Stuur Wi-Fi naar Boef</button>
+<p style="font-size:12px">Boef gebruikt Wi-Fi alleen voor updates. Daarna gaat Wi-Fi weer uit.</p>
 </div>
-
 <script>
-let device, characteristic, server;
-let blij=85, honger=40, dorst=40, energie=90;
-
-const UART_SERVICE = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
-const UART_TX = '6e400002-b5a3-f393-e0a9-e50e24dcca9e'; // Telefoon -> Boef
-const UART_RX = '6e400003-b5a3-f393-e0a9-e50e24dcca9e'; // Boef -> Telefoon
-
+let characteristic;
+const SERVICE='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const TX='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const RX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
 async function verbind(){
   try{
-    document.getElementById('status').textContent = 'Zoeken naar Boef...';
-    device = await navigator.bluetooth.requestDevice({
-      filters: [{name: 'Boef'}],
-      optionalServices: [UART_SERVICE]
-    });
-    server = await device.gatt.connect();
-    let service = await server.getPrimaryService(UART_SERVICE);
-    characteristic = await service.getCharacteristic(UART_TX);
-    let rx = await service.getCharacteristic(UART_RX);
+    document.getElementById('status').textContent='Zoeken naar Boef...';
+    let device=await navigator.bluetooth.requestDevice({filters:[{name:'Boef'}],optionalServices:[SERVICE]});
+    let server=await device.gatt.connect();
+    let service=await server.getPrimaryService(SERVICE);
+    characteristic=await service.getCharacteristic(TX);
+    let rx=await service.getCharacteristic(RX);
     await rx.startNotifications();
-    rx.addEventListener('characteristicvaluechanged', (e)=>{
-      let txt = new TextDecoder().decode(e.target.value);
-      // Boef stuurt: blij:85,honger:40,dorst:40,energie:90,level:1
-      try{
-        let delen = txt.split(',');
-        delen.forEach(d=>{
-          let [k,v] = d.split(':');
-          if(k==='blij') blij=parseInt(v);
-          if(k==='honger') honger=parseInt(v);
-          if(k==='dorst') dorst=parseInt(v);
-          if(k==='energie') energie=parseInt(v);
-          if(k==='level') document.getElementById('level').textContent = '⭐ Level '+v+' - Boef';
-        });
-        updateGezicht();
-      }catch(e){}
+    rx.addEventListener('characteristicvaluechanged',(e)=>{
+      let txt=new TextDecoder().decode(e.target.value);
+      document.getElementById('info').textContent=txt;
+      if(txt.includes('honger:8')||txt.includes('honger:9')){document.getElementById('tekst').textContent='Ik heb honger!';}
+      else{document.getElementById('tekst').textContent='Ik ben blij!';}
     });
-    document.getElementById('status').textContent = 'Verbonden met Boef! 🐶';
+    document.getElementById('status').textContent='Verbonden met Boef! 🐶';
     document.querySelectorAll('.knop').forEach(b=>b.disabled=false);
-    document.getElementById('tekst').textContent = 'Hoi! Ik ben Boef!';
-  }catch(err){
-    document.getElementById('status').textContent = 'Niet gelukt: ' + err;
-  }
+  }catch(err){document.getElementById('status').textContent='Niet gelukt: '+err;}
 }
-
 async function stuur(cmd){
   if(!characteristic) return;
   await characteristic.writeValue(new TextEncoder().encode(cmd));
-  let hond = document.getElementById('hond');
-  let extra = document.getElementById('extra');
-  if(cmd==='aai'){ hond.className='hond spring'; extra.textContent='❤️'; document.getElementById('tekst').textContent='Jippie!'; }
-  if(cmd==='eten'){ hond.className='hond'; extra.textContent='😋'; document.getElementById('tekst').textContent='Nom nom nom...'; }
-  if(cmd==='uitlaten'){ hond.className='hond loop'; extra.textContent=''; document.getElementById('tekst').textContent='Wandelen!'; }
-  if(cmd==='schud'){ hond.className='hond duizelig'; extra.textContent='😵'; document.getElementById('tekst').textContent='Whoaa... duizelig!'; document.getElementById('ogen').innerHTML='<div style="font-size:70px">X&nbsp;&nbsp;X</div>'; }
-  if(cmd==='slaap'){ extra.textContent='💤'; document.getElementById('tekst').textContent='Zzz...'; }
-  if(cmd==='blaf'){ extra.textContent='🐶 WOEF!'; }
-  setTimeout(()=>{ hond.className='hond idle'; updateGezicht(); }, 2000);
+  if(cmd==='aai'){document.getElementById('tekst').textContent='Jippie! ❤️';}
+  if(cmd==='eten'){document.getElementById('tekst').textContent='Nom nom nom 😋';}
+  if(cmd==='schud'){document.getElementById('ogen').textContent='X  X';document.getElementById('tekst').textContent='Whoaa... duizelig!';setTimeout(()=>{document.getElementById('ogen').textContent='◕  ◕';},2000);}
+  if(cmd==='blaf'){document.getElementById('tekst').textContent='WOEF! 🐶';}
 }
-
 async function stuurWifi(){
-  let naam = document.getElementById('wifiNaam').value;
-  let ww = document.getElementById('wifiWw').value;
-  if(!naam || !ww){ alert('Vul eerst je Wi-Fi naam en wachtwoord in!'); return; }
-  await stuur('WIFI:'+naam+':'+ww);
-  alert('Wi-Fi naar Boef gestuurd! Boef start opnieuw op en downloadt updates.');
+  let n=document.getElementById('wifiNaam').value;
+  let w=document.getElementById('wifiWw').value;
+  if(!n||!w){alert('Vul eerst Wi-Fi naam en wachtwoord in!');return;}
+  await stuur('WIFI:'+n+':'+w);
+  alert('Wi-Fi naar Boef gestuurd! Start Boef opnieuw op om updates te downloaden.');
 }
-
-function updateGezicht(){
-  let extra = document.getElementById('extra');
-  let tekst = document.getElementById('tekst');
-  if(honger>80 || dorst>80){ extra.textContent=''; tekst.textContent='Ik heb honger! Geef me eten!'; }
-  else if(energie<30){ extra.textContent='🥱'; tekst.textContent='Ik ben moe...'; }
-  else if(blij>80){ extra.textContent=''; tekst.textContent='Ik ben blij dat je er bent!'; }
-  document.getElementById('status').textContent = 'Blij: '+blij+' | Honger: '+honger+' | Dorst: '+dorst+' | Energie: '+energie;
-}
-
-// Muis volgen - Boef kijkt naar je muis!
-document.addEventListener('mousemove', (e)=>{
-  let dx = (e.clientX/window.innerWidth-0.5)*16;
-  let dy = (e.clientY/window.innerHeight-0.5)*12;
-  document.getElementById('pupilL').style.transform = 'translate('+dx+'px,'+dy+'px)';
-  document.getElementById('pupilR').style.transform = 'translate('+dx+'px,'+dy+'px)';
+document.addEventListener('mousemove',(e)=>{
+  // Muis volgen - heel simpel, alleen voor de lol
 });
-
-// Kop schuin af en toe
-setInterval(()=>{
-  let k = document.querySelector('.kop');
-  if(!k) return;
-  let r = Math.random();
-  if(r<0.3){ k.style.transform='rotate(-4deg)'; setTimeout(()=>k.style.transform='rotate(0deg)',600); }
-  else if(r<0.5){ k.style.transform='rotate(4deg)'; setTimeout(()=>k.style.transform='rotate(0deg)',600); }
-}, 5000);
 </script>
 </body>
 </html>
