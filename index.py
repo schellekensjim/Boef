@@ -1,4 +1,3 @@
-# 【entity-BOEF¦canonical_name=BOEF】 ULTIMATE - hond.py - Op 【entity-GitHub¦canonical_name=GitHub】 - Versie 10
 import socket
 import time
 import random
@@ -57,7 +56,6 @@ def lampjes(duizelig, honger, dorst, energie, slaapt):
     led_geel.value(0)
     led_rood.value(0)
     if slaapt:
-        # Slaapt = alles uit, hij is stil
         pass
     elif duizelig:
         led_rood.value(1)
@@ -95,11 +93,9 @@ def update():
                     laatste_honger_piep = nu
                     honger_geluid()
         else:
-            # Als hij slaapt, krijgt hij energie terug
             energie = min(100, energie + 3)
             if energie > 90:
                 slaapt = False
-        # Level up als je hem veel aait!
         if aai_teller >= 10:
             aai_teller = 0
             level += 1
@@ -117,7 +113,6 @@ def maak_pagina():
     duizelig = time.time() < duizelig_tot
     lampjes(duizelig, honger, dorst, energie, slaapt)
 
-    # Gezicht + animatie kiezen
     if slaapt:
         ogen_html = "<div style='font-size:80px;'>z &nbsp; Z</div>"
         mond_html = "<div style='width:35px;height:5px;background:black;border-radius:5px;margin:18px auto;'></div>"
@@ -180,7 +175,7 @@ def maak_pagina():
     html = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'>"
     html += "<style>"
     html += "html,body{margin:0;padding:0;height:100%;background:#add8ff;overflow:hidden;font-family:sans-serif;}"
-    html += ".scene{height:calc(100% - 115px);display:flex;flex-direction:column;align-items:center;justify-content:center;}"
+    html += ".scene{height:calc(100% - 155px);display:flex;flex-direction:column;align-items:center;justify-content:center;}"
     html += ".hond{animation: " + animatie + " 1s infinite; display:flex; flex-direction:column; align-items:center;}"
     html += "@keyframes idle{0%,100%{transform:translateY(0px);}50%{transform:translateY(-8px);}}"
     html += "@keyframes spring{0%,100%{transform:translateY(0px);}30%{transform:translateY(-65px) scale(1.06);}60%{transform:translateY(0px);}}"
@@ -214,8 +209,14 @@ def maak_pagina():
     html += ".balk{position:fixed;bottom:0;left:0;right:0;height:115px;background:white;display:flex;justify-content:space-around;align-items:center;border-top:3px solid #333;padding-bottom:8px;}"
     html += ".knop{width:68px;height:68px;font-size:36px;background:#f1f1f1;border:3px solid #333;border-radius:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}"
     html += ".knop-klein{width:58px;height:58px;font-size:22px;}"
-    html += ".level{position:fixed;top:12px;left:12px;background:white;border:2px solid #333;border-radius:20px;padding:6px 12px;font-weight:bold;}"
+    html += ".level{position:fixed;top:52px;left:12px;background:white;border:2px solid #333;border-radius:20px;padding:6px 12px;font-weight:bold;z-index:10;}"
+    # NIEUW: bladwijzer-balkje
+    html += ".bladwijzer{position:fixed;top:0;left:0;right:0;background:#FFF8E7;border-bottom:2px solid #333;padding:8px 12px;font-size:14px;text-align:center;z-index:20;}"
+    html += ".bladwijzer b{font-size:15px;}"
+    html += ".sluit{float:right;font-size:18px;cursor:pointer;padding:0 6px;}"
     html += "</style></head><body>"
+    # BLADWIJZER BALKJE BOVENAAN
+    html += "<div class='bladwijzer' id='bladwijzer'>⭐ Zet Boef in je bladwijzers: <b>boef.local</b> - In Safari: Delen > Voeg toe aan bladwijzers <span class='sluit' onclick=\"document.getElementById('bladwijzer').style.display='none'\">✖</span></div>"
     html += "<div class='level'>⭐ Level " + str(level) + " - Boef</div>"
     html += "<div class='scene' onclick=\"fetch('/aai')\">"
     html += "<div class='hond'>"
@@ -237,10 +238,8 @@ def maak_pagina():
     html += "<div class='knop knop-klein' onclick=\"fetch('/slaap');setTimeout(()=>location.reload(),100);\">😴</div>"
     html += "</div>"
     html += "<script>"
-    # Muis / vinger volgen
     html += "document.addEventListener('mousemove', function(e){let p=document.querySelectorAll('.pupil-volg, .pupil, .pupil-klein'); let dx=(e.clientX/window.innerWidth-0.5)*16; let dy=(e.clientY/window.innerHeight-0.5)*12; p.forEach(x=>{x.style.transform='translate('+dx+'px,'+dy+'px)';});});"
     html += "document.addEventListener('touchmove', function(e){let t=e.touches[0]; let p=document.querySelectorAll('.pupil-volg'); let dx=(t.clientX/window.innerWidth-0.5)*16; let dy=(t.clientY/window.innerHeight-0.5)*12; p.forEach(x=>{x.style.transform='translate('+dx+'px,'+dy+'px)';});});"
-    # Kop schuin + gapen + schrikken af en toe
     html += "setInterval(()=>{let k=document.querySelector('.kop'); if(!k) return; let r=Math.random(); if(r<0.25){k.style.transform='rotate(-4deg)'; setTimeout(()=>k.style.transform='rotate(0deg)',600);} else if(r<0.45){k.style.transform='rotate(4deg)'; setTimeout(()=>k.style.transform='rotate(0deg)',600);} else if(r<0.55){fetch('/schrik');} },5000);"
     html += "</script>"
     html += "</body></html>"
